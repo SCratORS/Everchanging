@@ -242,17 +242,22 @@ final class EverchangingRender implements GLSurfaceView.Renderer {
     }
 
     void update() {
-        // Reset last scene FPS. New scene FPS will be recalculated below
-        lastSceneMaxFps = Scene.MINIMUM_FPS;
-
         final Scene.ShortTypes currentScene = getAnim();
         final int scenesSize = scenes.size();
+
+        // Calculate the FPS of this frame before updating any scene. EyesScene and
+        // FireWorksScene compare it with their own FPS to skip every second frame, so they must
+        // receive the final value and not the maximum of the scenes that precede them in the list
+        lastSceneMaxFps = Scene.MINIMUM_FPS;
         for (int i = 0; i < scenesSize; i++) {
             final Scene scene = scenes.get(i);
             if (scene.hasObjectsInUse()) {
                 lastSceneMaxFps = Math.max(lastSceneMaxFps, scene.getFps());
             }
+        }
 
+        for (int i = 0; i < scenesSize; i++) {
+            final Scene scene = scenes.get(i);
             final boolean createObject = scene.sceneType == currentScene;
             switch (scene.sceneType) {
                 case BG:
